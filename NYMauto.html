@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYM Auto Sales Inventory</title>
+<style>
+  body {
+    background-color: #000000;
+    color: white;
+    font-family: Arial, sans-serif;
+    margin: 20px;
+  }
+
+  /* Places compact vehicle boxes into 3 columns on desktop screens */
+  .car-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* 2 columns on medium screens, 1 column on phones */
+  @media (max-width: 950px) {
+    .car-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .car-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .car-folder {
+    border: 2px solid #845434;
+    background-color: #111111;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 8px;
+  }
+
+  .car-folder h2 {
+    font-size: 18px;
+    margin: 5px 0 8px 0;
+  }
+
+  .car-folder summary {
+    cursor: pointer;
+    list-style: none;
+    text-align: center;
+  }
+
+  .car-folder summary img {
+    width: 100%;
+    max-width: 280px;
+    border-radius: 5px;
+    border: 2px solid #444;
+  }
+
+  .click-hint {
+    display: block;
+    color: red;
+    font-weight: bold;
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .inside-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #444;
+  }
+
+  .inside-photos img {
+    width: 135px;
+    height: 100px;
+    object-fit: cover;
+    border: 1px solid #666;
+  }
+  
+  /* Full-screen photo viewer with Previous, Back, and Next buttons */
+  #photo-viewer {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.94);
+    z-index: 9999;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #photo-viewer img {
+    max-width: 96vw;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 2px solid #845434;
+    border-radius: 5px;
+  }
+
+  .viewer-btn {
+    padding: 10px 22px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #FFFFFF;
+    background-color: #222222;
+    border: 2px solid #FFFFFF;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .viewer-btn:hover {
+    background-color: #845434;
+  }
+</style>
+</head>
+<body>
+
+  <div class="car-grid">
+    <!-- ========================================================= -->
+    <!-- TO ADD A NEW CAR, JUST COPY & PASTE ONE BLOCK LIKE THESE: -->
+    <!-- (data-miles and data-desc are optional)                   -->
+    <!-- ========================================================= -->
+
+    <div class="auto-car" 
+         data-title="2015 Ram 1500 - $16,500" 
+         data-miles="113,000" 
+         data-desc="Sharp and very clean truck. 6.4 V8 Power, Rust free from South Dakota.  Well equipped with nice options." 
+         data-folder="Vehicles/2015ram" 
+         data-count="6"></div>
+
+    <div class="auto-car" 
+         data-title="2023 Ford 150 - $27,900" 
+         data-miles="128,000" 
+         data-desc="1 owner truck loaded with options. Easy highway miles. Dual heated power seats, navigation, blind spot monitor, auto start etc. New tires. Must see this beauty! $26,500" 
+         data-folder="Vehicles/2023fordf150" 
+         data-count="8"></div>
+	
+    <div class="auto-car" 
+         data-title="2020 Ram Warlock - $19,000" 
+         data-miles="116,000" 
+         data-desc="1 owner truck, Well equipped with auto start, Back up camera etc. only 86,000 miles $22,500" 
+         data-folder="Vehicles/2020ramwarlock" 
+         data-count="6"></div>
+		 
+		 <div class="auto-car" 
+         data-title="2020 Ford F150" 
+         data-miles="132,000" 
+         data-desc="" 
+         data-folder="Vehicles/2020fordf150" 
+         data-count="6"></div>
+		 
+		 <div class="auto-car" 
+         data-title="2022 Ford F350" 
+         data-miles="109,000,000" 
+         data-desc="" 
+         data-folder="Vehicles/2022fordf350" 
+         data-count="6"></div>
+		 
+		 <div class="auto-car" 
+         data-title="2024 Ram" 
+         data-miles="91,000" 
+         data-desc="2024 RAM" 
+         data-folder="Vehicles/2024ram" 
+         data-count="8"></div>
+		 
+		 
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LEAVE THIS SCRIPT ALONE - IT BUILDS EVERYTHING FOR YOU    -->
+  <!-- ========================================================= -->
+  
+  <div id="photo-viewer">
+    <div id="photo-counter" style="color: #FFFFFF; font-size: 18px; font-weight: bold; margin-bottom: 8px;"></div>
+    <img id="viewer-img" src="" alt="Full Size Photo">
+    <div style="display: flex; gap: 15px; margin-top: 16px;">
+      <button class="viewer-btn" onclick="changePhoto(-1)">&#9664; Previous</button>
+      <button class="viewer-btn" onclick="closePhoto()">Back</button>
+      <button class="viewer-btn" onclick="changePhoto(1)">Next &#9654;</button>
+    </div>
+  </div>
+
+  <script>
+    let currentFolder = '';
+    let currentIndex = 1;
+    let currentTotal = 1;
+
+    function openPhoto(folder, index, total) {
+      currentFolder = folder;
+      currentIndex = index;
+      currentTotal = total;
+      updateViewer();
+      document.getElementById('photo-viewer').style.display = 'flex';
+    }
+
+    function changePhoto(step) {
+      currentIndex += step;
+      if (currentIndex > currentTotal) {
+        currentIndex = 1;
+      } else if (currentIndex < 1) {
+        currentIndex = currentTotal;
+      }
+      updateViewer();
+    }
+
+    function updateViewer() {
+      document.getElementById('viewer-img').src = `${currentFolder}/${currentIndex}.jpg`;
+      document.getElementById('photo-counter').textContent = `Photo ${currentIndex} of ${currentTotal}`;
+    }
+
+    function closePhoto() {
+      document.getElementById('photo-viewer').style.display = 'none';
+    }
+
+    function closeFolder(btn) {
+      const detailsBox = btn.closest('.car-folder');
+      detailsBox.open = false;
+      detailsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.querySelectorAll('.auto-car').forEach(car => {
+      const title = car.getAttribute('data-title');
+      const miles = car.getAttribute('data-miles') || '';
+      const desc = car.getAttribute('data-desc') || '';
+      const folder = car.getAttribute('data-folder');
+      const count = parseInt(car.getAttribute('data-count'));
+
+      // Build optional mileage and description box
+      let infoHtml = '';
+      if (miles || desc) {
+        infoHtml = `
+          <div style="margin-top: 12px; padding: 10px; background-color: #1c1c1c; border-radius: 5px; text-align: left; font-size: 16px; line-height: 1.4;">
+            ${miles ? `<div style="color: #ffcc00; font-weight: bold; margin-bottom: 4px;">Mileage: ${miles}</div>` : ''}
+            ${desc ? `<div style="color: #eeeeee;">${desc}</div>` : ''}
+          </div>
+        `;
+      }
+
+      // Build all the numbered photo thumbnails automatically
+      let extraPhotos = '';
+      for (let i = 1; i <= count; i++) {
+        extraPhotos += `<img src="${folder}/${i}.jpg" alt="Photo ${i}" style="cursor:pointer;" onclick="openPhoto('${folder}', ${i}, ${count})">`;
+      }
+
+      // Create the clickable folder box using 1.jpg as the cover photo
+      car.innerHTML = `
+        <details class="car-folder">
+          <summary>
+            <h2>${title}</h2>
+            <img src="${folder}/1.jpg" alt="${title}">
+            
+          </summary>
+          ${infoHtml}
+          <div class="inside-photos">
+            ${extraPhotos}
+          </div>
+          <div style="text-align: center; margin-top: 15px;">
+            <button onclick="closeFolder(this)" style="padding: 8px 24px; font-size: 16px; font-weight: bold; color: #FFFFFF; background-color: 
+			#222222; border: 2px solid #FFFFFF; border-radius: 6px; cursor: pointer;">Back</button>
+          </div>
+        </details>
+      `;
+
+      // Close any other open vehicle and smoothly scroll to the newly opened one
+      const detailsBox = car.querySelector('.car-folder');
+      detailsBox.addEventListener('toggle', () => {
+        if (detailsBox.open) {
+          document.querySelectorAll('.car-folder').forEach(otherBox => {
+            if (otherBox !== detailsBox) {
+              otherBox.open = false;
+            }
+          });
+          setTimeout(() => {
+            detailsBox.querySelector('.inside-photos').scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest'
+            });
+          }, 50);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

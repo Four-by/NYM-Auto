@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYM Auto Sales</title>
+    <style>
+        /* Setup the page layout */
+        body {
+            background-color: #000000;
+            color: Blue;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Prevents the main page from double-scrolling */
+        }
+
+        /* Single-row header with logos on both sides of the title */
+        .top-frame {
+            background-color: #000000;
+            padding: 10px 25px;
+            border-bottom: 3px solid #845434;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .header-text {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 0;
+            text-align: center;
+        }
+
+        .top-frame img {
+            max-height: 85px;
+            width: auto;
+        }
+
+        /* Adjusts text and logos slightly on smaller screens */
+        @media (max-width: 1050px) {
+            .header-text {
+                font-size: 26px;
+            }
+            .top-frame img {
+                max-height: 60px;
+            }
+        }
+
+        /* This forces the embedded page to fill the rest of the screen */
+        .content-frame {
+            flex-grow: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body> 
+
+     <div class="top-frame">
+        <img src="NYMlogo.jpg" alt="NYM Auto Sales Logo">
+        <div style="text-align: center;">
+            <span class="header-text" style="display: block;">Welcome to New York Mills Auto Sales</span>
+            <span style="color: #FFFFFF; font-size: 20px; font-weight: bold;">
+                New York Mills, MN &bull; Call or Text...  Mark @ (218) 639-6136
+            </span>
+        </div>
+        <img src="NYMlogo.jpg" alt="NYM Auto Sales Logo">
+    </div>
+
+    <iframe class="content-frame" src="NYMauto.html"></iframe>
+
+</body>
+</html>
