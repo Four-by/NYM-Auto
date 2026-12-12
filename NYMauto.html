@@ -57,19 +57,35 @@
     text-align: center;
   }
 
-  .car-folder summary img {
+  .cover-wrap {
+    position: relative;
+    display: inline-block;
     width: 100%;
     max-width: 280px;
-    border-radius: 5px;
-    border: 2px solid #444;
   }
 
-  .click-hint {
+  .cover-wrap img {
+    width: 100%;
+    border-radius: 5px;
+    border: 2px solid #444;
     display: block;
-    color: red;
+  }
+
+  /* Red SOLD banner across the cover photo when Sold = YES */
+  .sold-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    background-color: rgba(210, 0, 0, 0.92);
+    color: #FFFFFF;
+    font-size: 28px;
     font-weight: bold;
-    margin-top: 8px;
-    font-size: 15px;
+    padding: 6px 26px;
+    border: 3px solid #FFFFFF;
+    border-radius: 6px;
+    letter-spacing: 2px;
+    pointer-events: none;
   }
 
   .inside-photos {
@@ -132,61 +148,11 @@
 </head>
 <body>
 
-  <div class="car-grid">
-    <!-- ========================================================= -->
-    <!-- TO ADD A NEW CAR, JUST COPY & PASTE ONE BLOCK LIKE THESE: -->
-    <!-- (data-miles and data-desc are optional)                   -->
-    <!-- ========================================================= -->
-
-    <div class="auto-car" 
-         data-title="2015 Ram 1500 - $16,500" 
-         data-miles="113,000" 
-         data-desc="Sharp and very clean truck. 6.4 V8 Power, Rust free from South Dakota.  Well equipped with nice options." 
-         data-folder="Vehicles/2015ram" 
-         data-count="6"></div>
-
-    <div class="auto-car" 
-         data-title="2023 Ford 150 - $27,900" 
-         data-miles="128,000" 
-         data-desc="1 owner truck loaded with options. Easy highway miles. Dual heated power seats, navigation, blind spot monitor, auto start etc. New tires. Must see this beauty! $26,500" 
-         data-folder="Vehicles/2023fordf150" 
-         data-count="8"></div>
-	
-    <div class="auto-car" 
-         data-title="2020 Ram Warlock - $19,000" 
-         data-miles="116,000" 
-         data-desc="1 owner truck, Well equipped with auto start, Back up camera etc. only 86,000 miles $22,500" 
-         data-folder="Vehicles/2020ramwarlock" 
-         data-count="6"></div>
-		 
-		 <div class="auto-car" 
-         data-title="2020 Ford F150" 
-         data-miles="132,000" 
-         data-desc="" 
-         data-folder="Vehicles/2020fordf150" 
-         data-count="6"></div>
-		 
-		 <div class="auto-car" 
-         data-title="2022 Ford F350" 
-         data-miles="109,000,000" 
-         data-desc="" 
-         data-folder="Vehicles/2022fordf350" 
-         data-count="6"></div>
-		 
-		 <div class="auto-car" 
-         data-title="2024 Ram" 
-         data-miles="91,000" 
-         data-desc="2024 RAM" 
-         data-folder="Vehicles/2024ram" 
-         data-count="8"></div>
-		 
-		 
+  <div id="inventory-grid" class="car-grid">
+    <p style="text-align: center; grid-column: 1 / -1;">Loading inventory...</p>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- LEAVE THIS SCRIPT ALONE - IT BUILDS EVERYTHING FOR YOU    -->
-  <!-- ========================================================= -->
-  
+  <!-- Enlarged Photo Viewer -->
   <div id="photo-viewer">
     <div id="photo-counter" style="color: #FFFFFF; font-size: 18px; font-weight: bold; margin-bottom: 8px;"></div>
     <img id="viewer-img" src="" alt="Full Size Photo">
@@ -198,6 +164,9 @@
   </div>
 
   <script>
+    // Your published Google Sheet CSV link
+    const SHEET_CSV_URL = "https://google.com";
+
     let currentFolder = '';
     let currentIndex = 1;
     let currentTotal = 1;
@@ -235,67 +204,140 @@
       detailsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    document.querySelectorAll('.auto-car').forEach(car => {
-      const title = car.getAttribute('data-title');
-      const miles = car.getAttribute('data-miles') || '';
-      const desc = car.getAttribute('data-desc') || '';
-      const folder = car.getAttribute('data-folder');
-      const count = parseInt(car.getAttribute('data-count'));
+    // Properly reads CSV rows even when descriptions contain commas
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let current = '';
+      let inQuotes = false;
 
-      // Build optional mileage and description box
-      let infoHtml = '';
-      if (miles || desc) {
-        infoHtml = `
-          <div style="margin-top: 12px; padding: 10px; background-color: #1c1c1c; border-radius: 5px; text-align: left; font-size: 16px; line-height: 1.4;">
-            ${miles ? `<div style="color: #ffcc00; font-weight: bold; margin-bottom: 4px;">Mileage: ${miles}</div>` : ''}
-            ${desc ? `<div style="color: #eeeeee;">${desc}</div>` : ''}
-          </div>
-        `;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            current += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(current.trim());
+            current = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(current.trim());
+            rows.push(row);
+            row = [];
+            current = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(current.trim());
+            rows.push(row);
+            row = [];
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
       }
-
-      // Build all the numbered photo thumbnails automatically
-      let extraPhotos = '';
-      for (let i = 1; i <= count; i++) {
-        extraPhotos += `<img src="${folder}/${i}.jpg" alt="Photo ${i}" style="cursor:pointer;" onclick="openPhoto('${folder}', ${i}, ${count})">`;
+      if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        rows.push(row);
       }
+      return rows;
+    }
 
-      // Create the clickable folder box using 1.jpg as the cover photo
-      car.innerHTML = `
-        <details class="car-folder">
-          <summary>
-            <h2>${title}</h2>
-            <img src="${folder}/1.jpg" alt="${title}">
-            
-          </summary>
-          ${infoHtml}
-          <div class="inside-photos">
-            ${extraPhotos}
-          </div>
-          <div style="text-align: center; margin-top: 15px;">
-            <button onclick="closeFolder(this)" style="padding: 8px 24px; font-size: 16px; font-weight: bold; color: #FFFFFF; background-color: 
-			#222222; border: 2px solid #FFFFFF; border-radius: 6px; cursor: pointer;">Back</button>
-          </div>
-        </details>
-      `;
+    async function loadInventory() {
+      const grid = document.getElementById('inventory-grid');
+      try {
+        const response = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
 
-      // Close any other open vehicle and smoothly scroll to the newly opened one
-      const detailsBox = car.querySelector('.car-folder');
-      detailsBox.addEventListener('toggle', () => {
-        if (detailsBox.open) {
-          document.querySelectorAll('.car-folder').forEach(otherBox => {
-            if (otherBox !== detailsBox) {
-              otherBox.open = false;
+        // Skip Row 1 (headers) and build a card for each vehicle row
+        grid.innerHTML = '';
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const title = cols[0] || '';
+          const miles = cols[1] || '';
+          const desc = cols[2] || '';
+          const folder = cols[3] || '';
+          const count = parseInt(cols[4]) || 1;
+          const sold = (cols[5] || '').toUpperCase();
+
+          // Skip completely empty rows
+          if (!title && !folder) continue;
+
+          const isSold = (sold === 'YES' || sold === 'SOLD' || sold === 'Y');
+
+          let infoHtml = '';
+          if (miles || desc) {
+            infoHtml = `
+              <div style="margin-top: 12px; padding: 10px; background-color: #1c1c1c; border-radius: 5px; text-align: left; font-size: 16px; line-height: 1.4;">
+                ${miles ? `<div style="color: #ffcc00; font-weight: bold; margin-bottom: 4px;">Mileage: ${miles}</div>` : ''}
+                ${desc ? `<div style="color: #eeeeee;">${desc}</div>` : ''}
+              </div>
+            `;
+          }
+
+          let extraPhotos = '';
+          for (let i = 1; i <= count; i++) {
+            extraPhotos += `<img src="${folder}/${i}.jpg" alt="Photo ${i}" style="cursor:pointer;" onclick="openPhoto('${folder}', ${i}, ${count})">`;
+          }
+
+          const carDiv = document.createElement('div');
+          carDiv.className = 'auto-car';
+          carDiv.innerHTML = `
+            <details class="car-folder">
+              <summary>
+                <h2>${title}</h2>
+                <div class="cover-wrap">
+                  <img src="${folder}/1.jpg" alt="${title}">
+                  ${isSold ? `<div class="sold-badge">SOLD</div>` : ''}
+                </div>
+              </summary>
+              ${infoHtml}
+              <div class="inside-photos">
+                ${extraPhotos}
+              </div>
+              <div style="text-align: center; margin-top: 15px;">
+                <button onclick="closeFolder(this)" style="padding: 8px 24px; font-size: 16px; font-weight: bold; color: #FFFFFF; background-color: #222222; border: 2px solid #FFFFFF; border-radius: 6px; cursor: pointer;">Back</button>
+              </div>
+            </details>
+          `;
+
+          const detailsBox = carDiv.querySelector('.car-folder');
+          detailsBox.addEventListener('toggle', () => {
+            if (detailsBox.open) {
+              document.querySelectorAll('.car-folder').forEach(otherBox => {
+                if (otherBox !== detailsBox) {
+                  otherBox.open = false;
+                }
+              });
+              setTimeout(() => {
+                detailsBox.querySelector('.inside-photos').scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'nearest'
+                });
+              }, 50);
             }
           });
-          setTimeout(() => {
-            detailsBox.querySelector('.inside-photos').scrollIntoView({
-              behavior: 'smooth',
-              block: 'nearest'
-            });
-          }, 50);
+
+          grid.appendChild(carDiv);
         }
-      });
-    });
+      } catch (err) {
+        grid.innerHTML = '<p style="color: red; text-align: center; grid-column: 1 / -1;">Unable to load inventory right now.</p>';
+      }
+    }
+
+    loadInventory();
   </script>
+
 </body>
 </html>
